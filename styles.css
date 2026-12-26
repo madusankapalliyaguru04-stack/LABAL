@@ -1,0 +1,1208 @@
+/* ==========================================================================
+   Sampath Bakery Label Studio — Warm Artisan Design System & A4 Print Engine
+   ========================================================================== */
+
+:root {
+  --bg-app: #f4efe6;
+  --bg-surface: #fffdf9;
+  --bg-subtle: #efe8db;
+  --border: #dfd4c2;
+  --border-strong: #c8b89f;
+
+  --ink: #2c1d14;
+  --ink-soft: #634d3e;
+  --ink-muted: #8a7566;
+
+  --primary: #b84718;
+  --primary-hover: #9a3912;
+  --primary-soft: #fcebe3;
+  --accent-gold: #c9861d;
+  --ok: #1d7a4a;
+  --ok-soft: #e6f5ed;
+  --danger: #b42318;
+  --danger-soft: #fdebe9;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(44, 29, 20, 0.06);
+  --shadow-md: 0 8px 24px rgba(44, 29, 20, 0.1);
+  --shadow-sheet: 0 14px 40px rgba(44, 29, 20, 0.16);
+
+  --font-ui: 'Noto Sans Sinhala', 'Plus Jakarta Sans', 'Iskoola Pota', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --header-h: 68px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-app);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.45;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---- Top App Bar ---- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--header-h);
+  padding: 0 20px;
+  background: rgba(255, 253, 249, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: #fffaf3;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  min-width: 0;
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-text h1 span {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-weight: 700;
+  color: var(--primary);
+  font-size: 14px;
+  margin-left: 4px;
+}
+
+.brand-text p {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ---- Buttons ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(184, 71, 24, 0.25);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-dark {
+  background: var(--ink);
+  color: #fffaf3;
+}
+
+.btn-dark:hover:not(:disabled) {
+  background: #402a1d;
+}
+
+.btn-ghost {
+  background: var(--bg-surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+
+.btn-chip {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid rgba(184, 71, 24, 0.22);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-chip:hover {
+  background: #f8dacb;
+}
+
+.btn-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-mini:hover {
+  background: var(--bg-subtle);
+}
+
+.btn-mini.accent {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+.btn-mini.accent:hover {
+  background: var(--primary-hover);
+}
+
+.btn-mini.danger {
+  color: var(--danger);
+  border-color: rgba(180, 35, 24, 0.28);
+  background: var(--danger-soft);
+}
+
+.btn-mini.danger:hover {
+  background: #fad6d2;
+}
+
+.file-label {
+  cursor: pointer;
+}
+
+/* ---- Mobile Switcher ---- */
+.mobile-tabs {
+  display: none;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 12px;
+  gap: 8px;
+}
+
+.mobile-tab {
+  flex: 1;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-ui);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mobile-tab.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* ---- Main Workspace ---- */
+.workspace {
+  display: grid;
+  grid-template-columns: 390px minmax(0, 1fr);
+  min-height: calc(100vh - var(--header-h));
+}
+
+/* ---- Left Control Panel ---- */
+.control-panel {
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-height: calc(100vh - var(--header-h));
+  overflow-y: auto;
+  position: sticky;
+  top: var(--header-h);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  letter-spacing: 0.01em;
+}
+
+.product-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.product-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #faf6f0;
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.14s ease;
+  font-family: var(--font-ui);
+  min-width: 112px;
+}
+
+.product-pill:hover {
+  border-color: var(--border-strong);
+  background: #f5ede2;
+}
+
+.product-pill.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px rgba(184, 71, 24, 0.12);
+}
+
+.product-pill strong {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.product-pill span {
+  font-size: 10.5px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+
+/* Sub Tabs */
+.sub-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--bg-subtle);
+  padding: 4px;
+  border-radius: 10px;
+  gap: 4px;
+}
+
+.sub-tab {
+  border: none;
+  background: transparent;
+  padding: 7px 6px;
+  border-radius: 7px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sub-tab.active {
+  background: var(--bg-surface);
+  color: var(--primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.active {
+  display: block;
+}
+
+/* Form Elements */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.field.full {
+  grid-column: 1 / -1;
+}
+
+.field label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.field input[type="text"],
+.field input[type="number"],
+.field input[type="date"],
+.field input[type="tel"],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 54px;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(184, 71, 24, 0.12);
+}
+
+.mono {
+  font-family: var(--font-mono) !important;
+  letter-spacing: 0.03em;
+}
+
+.input-with-btn {
+  display: flex;
+  gap: 6px;
+}
+
+.input-with-btn input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle-row {
+  padding: 8px 10px;
+  background: #faf6f0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.switch-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: var(--ink) !important;
+  user-select: none;
+}
+
+.switch-label input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+
+.quick-date-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.product-footer-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+.status-hint {
+  font-size: 11px;
+  font-weight: 600;
+  min-height: 16px;
+}
+
+.status-hint.ok {
+  color: var(--ok);
+}
+
+.status-hint.warn {
+  color: var(--danger);
+}
+
+.barcode-preview-card {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.barcode-preview-card svg {
+  width: 100%;
+  max-width: 240px;
+  height: 62px;
+}
+
+.barcode-preview-card small {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-family: var(--font-mono);
+}
+
+.info-note {
+  background: #fdf6e9;
+  border: 1px solid #ead3a4;
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #5b4319;
+}
+
+.info-note code {
+  background: rgba(201, 134, 29, 0.16);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.mix-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mix-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #faf6f0;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mix-row input {
+  width: 68px !important;
+  text-align: center;
+  padding: 4px 6px !important;
+}
+
+.backup-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-strong);
+}
+
+/* ---- Right Preview Stage ---- */
+.preview-stage {
+  padding: 18px 20px 32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  overflow-x: hidden;
+}
+
+.preview-toolbar {
+  width: 100%;
+  max-width: 860px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.preview-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+}
+
+.badge-pill.ok {
+  background: var(--ok-soft);
+  color: var(--ok);
+  border-color: rgba(29, 122, 74, 0.25);
+}
+
+.badge-pill.warn {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-color: rgba(180, 35, 24, 0.28);
+}
+
+.zoom-controls {
+  display: inline-flex;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.zoom-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.zoom-btn.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.sheet-viewport {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow: auto;
+  padding: 6px 0 18px;
+}
+
+.sheet-scaler {
+  transform-origin: top center;
+  transition: transform 0.15s ease;
+}
+
+.pages-container {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  align-items: center;
+}
+
+.print-tip {
+  max-width: 780px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: rgba(255, 253, 249, 0.85);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 8px 14px;
+}
+
+.print-tip code {
+  font-family: var(--font-mono);
+  background: var(--bg-subtle);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   EXACT A4 PRINT SHEET & REDESIGNED BAKERY LABEL
+   210mm × 297mm
+   ========================================================================== */
+
+.a4-sheet {
+  width: 210mm;
+  height: 297mm;
+  background: #ffffff;
+  box-shadow: var(--shadow-sheet);
+  border-radius: 3px;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  overflow: hidden;
+  color: #1f1611;
+  font-family: 'Noto Sans Sinhala', 'Plus Jakarta Sans', 'Iskoola Pota', sans-serif;
+}
+
+/* Preset: 2 x 7 = 14 labels (Best for FoodCity barcodes) */
+.a4-sheet.grid-2x7 {
+  padding: 7.5mm 7mm;
+  gap: 2.8mm 3.4mm;
+  grid-template-rows: repeat(7, 1fr);
+}
+
+/* Preset: 2 x 8 = 16 labels (Matches original sheet density) */
+.a4-sheet.grid-2x8 {
+  padding: 5.5mm 6.5mm;
+  gap: 2mm 3mm;
+  grid-template-rows: repeat(8, 1fr);
+}
+
+/* Preset: 2 x 6 = 12 labels (Large retail labels) */
+.a4-sheet.grid-2x6 {
+  padding: 8.5mm 8mm;
+  gap: 3.6mm 4mm;
+  grid-template-rows: repeat(6, 1fr);
+}
+
+/* Individual Label Card */
+.bakery-label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 2mm 2.6mm 1.6mm;
+  border: 0.4mm solid #3c271b;
+  border-radius: 2mm;
+  background: #ffffff;
+  overflow: hidden;
+  height: 100%;
+  min-height: 0;
+}
+
+.a4-sheet.with-cut-lines .bakery-label {
+  outline: 0.25mm dashed #b8aca0;
+  outline-offset: 0.9mm;
+}
+
+.a4-sheet.grid-2x8 .bakery-label {
+  padding: 1.5mm 2.2mm 1.2mm;
+}
+
+/* Top decorative bar on color theme */
+.bakery-label::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.2mm;
+  background: #b84718;
+}
+
+/* Label Themes */
+.a4-sheet.theme-bw .bakery-label {
+  border-color: #000000;
+  border-width: 0.45mm;
+}
+.a4-sheet.theme-bw .bakery-label::before {
+  background: #000000;
+  height: 0.9mm;
+}
+.a4-sheet.theme-bw .lbl-price-box {
+  background: #ffffff;
+  color: #000000;
+  border: 0.45mm solid #000000;
+}
+.a4-sheet.theme-bw .lbl-title-en {
+  color: #222222;
+}
+.a4-sheet.theme-bw .lbl-footer {
+  border-top-color: #000000;
+  background: transparent;
+}
+.a4-sheet.theme-bw .lbl-date-box {
+  border-color: #000000;
+}
+.a4-sheet.theme-bw .lbl-logo {
+  filter: grayscale(100%) contrast(1.25);
+  border-color: #000000;
+}
+
+.a4-sheet.theme-amber .bakery-label {
+  border-color: #7c3512;
+  background: #fffdf8;
+}
+.a4-sheet.theme-amber .bakery-label::before {
+  background: linear-gradient(90deg, #b84718 0%, #d98218 100%);
+  height: 1.5mm;
+}
+.a4-sheet.theme-amber .lbl-price-box {
+  background: #d97706;
+  color: #ffffff;
+  border-color: #9a4a05;
+}
+.a4-sheet.theme-amber .lbl-footer {
+  background: #fef5e7;
+}
+
+/* Header row: Logo + Title + Price */
+.lbl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2mm;
+  margin-top: 0.6mm;
+  border-bottom: 0.28mm solid rgba(60, 39, 27, 0.2);
+  padding-bottom: 1mm;
+}
+
+.lbl-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 1.8mm;
+  min-width: 0;
+  flex: 1;
+}
+
+.lbl-logo {
+  width: 7.8mm;
+  height: 7.8mm;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.22mm solid rgba(60, 39, 27, 0.25);
+  background: #fffaf3;
+  flex-shrink: 0;
+}
+
+.a4-sheet.grid-2x8 .lbl-logo {
+  width: 6.4mm;
+  height: 6.4mm;
+}
+
+.lbl-titles {
+  min-width: 0;
+  flex: 1;
+}
+
+.lbl-title-si {
+  font-size: 13.5pt;
+  font-weight: 800;
+  line-height: 1.12;
+  color: #1f1611;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.a4-sheet.grid-2x8 .lbl-title-si {
+  font-size: 11.5pt;
+}
+
+.a4-sheet.grid-2x6 .lbl-title-si {
+  font-size: 15pt;
+}
+
+.lbl-title-en {
+  font-size: 6pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b84718;
+  line-height: 1.1;
+  margin-top: 0.2mm;
+}
+
+.lbl-price-box {
+  background: #b84718;
+  color: #ffffff;
+  border: 0.3mm solid #8f3510;
+  border-radius: 1.3mm;
+  padding: 0.6mm 2mm;
+  text-align: center;
+  flex-shrink: 0;
+  line-height: 1;
+  min-width: 17mm;
+}
+
+.lbl-price-label {
+  font-size: 5.5pt;
+  font-weight: 600;
+  opacity: 0.92;
+  display: block;
+  margin-bottom: 0.3mm;
+}
+
+.lbl-price-val {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12.5pt;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.a4-sheet.grid-2x8 .lbl-price-val {
+  font-size: 10.5pt;
+}
+
+/* Middle Body: Left Meta + Right Barcode */
+.lbl-body {
+  display: grid;
+  grid-template-columns: 1fr 37mm;
+  gap: 2mm;
+  align-items: center;
+  padding: 0.8mm 0;
+  flex: 1;
+  min-height: 0;
+}
+
+.a4-sheet.grid-2x8 .lbl-body {
+  grid-template-columns: 1fr 34mm;
+  padding: 0.4mm 0;
+}
+
+.lbl-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7mm;
+  font-size: 6.2pt;
+  line-height: 1.15;
+}
+
+.a4-sheet.grid-2x8 .lbl-meta {
+  gap: 0.45mm;
+  font-size: 5.6pt;
+}
+
+.lbl-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 1.2mm;
+}
+
+.lbl-meta-key {
+  font-weight: 700;
+  color: #3c271b;
+  white-space: nowrap;
+  min-width: 14.5mm;
+}
+
+.lbl-date-box {
+  flex: 1;
+  height: 3.4mm;
+  border: 0.25mm solid #7a6657;
+  border-radius: 0.6mm;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  padding: 0 1mm;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 6.1pt;
+  font-weight: 700;
+  color: #1f1611;
+}
+
+.a4-sheet.grid-2x8 .lbl-date-box {
+  height: 2.9mm;
+  font-size: 5.5pt;
+}
+
+.lbl-chips-row {
+  display: flex;
+  align-items: center;
+  gap: 1.5mm;
+  margin-top: 0.3mm;
+}
+
+.lbl-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9mm;
+  padding: 0.35mm 1.2mm;
+  border: 0.24mm solid rgba(60, 39, 27, 0.35);
+  border-radius: 0.8mm;
+  font-size: 5.8pt;
+  background: #ffffff;
+  white-space: nowrap;
+}
+
+.lbl-chip b {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 6.4pt;
+  color: #1f1611;
+}
+
+/* Barcode container — guaranteed pure white quiet zone for FoodCity scanners */
+.lbl-barcode-wrap {
+  background: #ffffff;
+  border: 0.22mm solid rgba(0, 0, 0, 0.14);
+  border-radius: 1mm;
+  padding: 0.6mm 1mm 0.3mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  max-height: 15.5mm;
+}
+
+.a4-sheet.grid-2x8 .lbl-barcode-wrap {
+  max-height: 12.6mm;
+  padding: 0.4mm 0.8mm 0.2mm;
+}
+
+.a4-sheet.grid-2x6 .lbl-barcode-wrap {
+  max-height: 17.5mm;
+}
+
+.lbl-barcode-wrap .barcode-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Ingredients line */
+.lbl-ingredients {
+  font-size: 5.5pt;
+  line-height: 1.2;
+  color: #3c271b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 0.6mm;
+}
+
+.lbl-ingredients strong {
+  color: #1f1611;
+  font-weight: 700;
+}
+
+/* Footer row */
+.lbl-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2mm;
+  border-top: 0.28mm solid rgba(60, 39, 27, 0.22);
+  padding-top: 0.7mm;
+  margin: 0 -2.6mm -1.6mm;
+  padding-left: 2.6mm;
+  padding-right: 2.6mm;
+  padding-bottom: 0.9mm;
+  background: #faf5ed;
+  font-size: 5.7pt;
+  font-weight: 700;
+  color: #2c1d14;
+}
+
+.a4-sheet.grid-2x8 .lbl-footer {
+  margin: 0 -2.2mm -1.2mm;
+  padding-left: 2.2mm;
+  padding-right: 2.2mm;
+  padding-bottom: 0.7mm;
+  font-size: 5.2pt;
+}
+
+.lbl-reg {
+  font-family: 'Noto Sans Sinhala', 'JetBrains Mono', sans-serif;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.lbl-empty {
+  border: 0.25mm dashed #d9cfc4;
+  border-radius: 2mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #cbbda9;
+  font-size: 8pt;
+}
+
+/* ---- Toast Notification ---- */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: var(--ink);
+  color: #fffaf3;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 100;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   RESPONSIVE LAYOUT
+   ========================================================================== */
+@media (max-width: 960px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .mobile-tabs {
+    display: flex;
+  }
+
+  .control-panel {
+    position: static;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .control-panel.mobile-hidden,
+  .preview-stage.mobile-hidden {
+    display: none;
+  }
+
+  .header-actions .btn span {
+    display: none;
+  }
+
+  .header-actions .btn {
+    padding: 0 10px;
+  }
+
+  .brand-text p {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   EXACT A4 PRINT RULES (100% Vector Sinhala + Razor-Sharp Barcodes!)
+   ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  html, body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 210mm !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .workspace {
+    display: block !important;
+    min-height: 0 !important;
+  }
+
+  .preview-stage,
+  .sheet-viewport,
+  .sheet-scaler,
+  .pages-container {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+    width: 210mm !important;
+    height: auto !important;
+    overflow: visible !important;
+    gap: 0 !important;
+  }
+
+  .a4-sheet {
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .a4-sheet:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}

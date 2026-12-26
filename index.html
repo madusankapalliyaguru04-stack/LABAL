@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>සම්පත් බේකරිය — Label Studio | A4 Barcode Labels</title>
+  <meta name="description" content="Sampath Bakery A4 product label designer with editable prices, unique EAN-13 & Code 128 barcodes for FoodCity/supermarkets, instant PDF export, and offline PWA support." />
+  <meta name="theme-color" content="#b84718" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Label Studio" />
+
+  <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Top App Bar -->
+  <header class="app-header no-print">
+    <div class="brand">
+      <img src="./assets/logo.png" alt="සම්පත් බේකරිය ලෝගෝව" class="brand-logo" width="40" height="40" />
+      <div class="brand-text">
+        <h1>සම්පත් බේකරිය <span>Label Studio</span></h1>
+        <p>A4 බාර්කෝඩ් ලේබල් සහ PDF නිර්මාපකය</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" id="btnInstallPwa" class="btn btn-ghost hidden" title="Install as app">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/></svg>
+        <span>Install App</span>
+      </button>
+      <button type="button" id="btnDownloadPdf" class="btn btn-primary" title="Generate and download A4 PDF file">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+        <span>PDF බාගන්න</span>
+      </button>
+      <button type="button" id="btnPrintA4" class="btn btn-dark" title="Print directly or Save as vector PDF">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        <span>Print A4</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Switcher (hidden on desktop) -->
+  <nav class="mobile-tabs no-print" aria-label="View switch">
+    <button type="button" class="mobile-tab active" data-pane="editor">වෙනස් කරන්න (Edit)</button>
+    <button type="button" class="mobile-tab" data-pane="preview">A4 පෙරදසුන (Preview)</button>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- Left Control Panel -->
+    <aside class="control-panel no-print" id="editorPane">
+      <!-- Product Selector -->
+      <section class="panel-section">
+        <div class="section-head">
+          <h2>නිෂ්පාදන (Products)</h2>
+          <button type="button" id="btnAddProduct" class="btn-chip">+ අලුත් එකක්</button>
+        </div>
+        <div class="product-list" id="productList" role="tablist" aria-label="Bakery products"></div>
+      </section>
+
+      <!-- Editor Tabs -->
+      <div class="sub-tabs" role="tablist">
+        <button type="button" class="sub-tab active" data-tab="details" role="tab" aria-selected="true">විස්තර</button>
+        <button type="button" class="sub-tab" data-tab="barcode" role="tab" aria-selected="false">බාර්කෝඩ්</button>
+        <button type="button" class="sub-tab" data-tab="sheet" role="tab" aria-selected="false">A4 / Print</button>
+      </div>
+
+      <!-- Tab: Product Details -->
+      <section class="tab-panel active" id="tabDetails">
+        <div class="field-grid">
+          <div class="field full">
+            <label for="inputNameSi">නිෂ්පාදනයේ නම (සිංහල)</label>
+            <input type="text" id="inputNameSi" placeholder="උදා: සව් බොරුවා" />
+          </div>
+          <div class="field full">
+            <label for="inputNameEn">English Name (optional)</label>
+            <input type="text" id="inputNameEn" placeholder="e.g. Saw Boruwa" />
+          </div>
+          <div class="field">
+            <label for="inputPrice">මිල රු. (Price Rs.)</label>
+            <input type="number" id="inputPrice" min="0" step="1" placeholder="120" />
+          </div>
+          <div class="field">
+            <label for="inputPieces">කෑලි ගණන (Pieces)</label>
+            <input type="text" id="inputPieces" placeholder="05 හෝ හිස්ව තබන්න" />
+          </div>
+          <div class="field">
+            <label for="inputBatch">කාණ්ඩ අංකය (Batch No.)</label>
+            <input type="text" id="inputBatch" placeholder="0005" />
+          </div>
+          <div class="field">
+            <label for="inputReg">Reg අංකය</label>
+            <input type="text" id="inputReg" placeholder="ගා/7/8536" />
+          </div>
+
+          <div class="field full toggle-row">
+            <label class="switch-label" for="toggleBlankDates">
+              <input type="checkbox" id="toggleBlankDates" />
+              <span>දින ලියන්න හිස් කොටු තබන්න (Blank MFG / EXP boxes)</span>
+            </label>
+          </div>
+
+          <div class="field" id="mfgDateWrap">
+            <label for="inputMfg">නි.දි (MFG Date)</label>
+            <input type="date" id="inputMfg" />
+          </div>
+          <div class="field" id="expDateWrap">
+            <label for="inputExp">ක.ඉ.දි (EXP Date)</label>
+            <input type="date" id="inputExp" />
+          </div>
+
+          <div class="field full" id="dateQuickRow">
+            <div class="quick-date-btns">
+              <button type="button" class="btn-mini" data-exp-days="14">අද + දින 14</button>
+              <button type="button" class="btn-mini" data-exp-days="30">අද + මාස 1</button>
+              <button type="button" class="btn-mini" data-exp-days="60">අද + මාස 2</button>
+              <button type="button" class="btn-mini" data-exp-days="90">අද + මාස 3</button>
+            </div>
+          </div>
+
+          <div class="field full">
+            <label for="inputIngredients">අඩංගු ද්‍රව්‍ය (Ingredients)</label>
+            <textarea id="inputIngredients" rows="2" placeholder="සව්, සීනි, පොල්, බිස්කට් කුඩු, ලුණු"></textarea>
+          </div>
+
+          <div class="field full">
+            <label for="inputBusiness">ව්‍යාපාරයේ නම සහ ලිපිනය</label>
+            <input type="text" id="inputBusiness" placeholder="සම්පත් බේකරිය, කොතාවල, වදුරඹ" />
+          </div>
+
+          <div class="field full">
+            <label for="inputPhone">දුරකථන අංකය (optional)</label>
+            <input type="tel" id="inputPhone" placeholder="උදා: 077 123 4567" />
+          </div>
+        </div>
+
+        <div class="product-footer-actions">
+          <button type="button" id="btnDuplicateProduct" class="btn-mini">පිටපත් කරන්න (Duplicate)</button>
+          <button type="button" id="btnDeleteProduct" class="btn-mini danger">මකන්න (Delete)</button>
+        </div>
+      </section>
+
+      <!-- Tab: Barcode Settings -->
+      <section class="tab-panel" id="tabBarcode">
+        <div class="field-grid">
+          <div class="field full">
+            <label for="selectBarcodeFormat">Barcode වර්ගය (Format)</label>
+            <select id="selectBarcodeFormat">
+              <option value="EAN13">EAN-13 (Supermarket / FoodCity Standard)</option>
+              <option value="CODE128">Code 128 (Internal Batch / Custom SKU)</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="inputBarcode">බාර්කෝඩ් අංකය (Barcode Value)</label>
+            <div class="input-with-btn">
+              <input type="text" id="inputBarcode" class="mono" placeholder="4798536000051" />
+              <button type="button" id="btnGenBarcode" class="btn-mini accent" title="Generate unique barcode">අලුත් එකක්</button>
+            </div>
+            <div id="barcodeStatus" class="status-hint"></div>
+          </div>
+
+          <div class="field full toggle-row">
+            <label class="switch-label" for="toggleUniquePerLabel">
+              <input type="checkbox" id="toggleUniquePerLabel" />
+              <span>A4 කොළයේ හැම ලේබලයකටම වෙනස් serial barcode එකක් දමන්න</span>
+            </label>
+          </div>
+
+          <div class="field full" id="serialStartWrap">
+            <label for="inputSerialStart">ආරම්භක අංකය (Starting Serial Offset)</label>
+            <input type="number" id="inputSerialStart" min="0" step="1" value="0" class="mono" />
+          </div>
+
+          <div class="field full">
+            <div class="barcode-preview-card">
+              <div id="singleBarcodePreview"></div>
+              <small id="barcodePreviewCaption"></small>
+            </div>
+          </div>
+
+          <div class="field full">
+            <div class="info-note">
+              <strong>FoodCity / Supermarket සටහන:</strong><br />
+              දැනට සෑම නිෂ්පාදනයකටම වෙනස් unique barcode එකක් ස්වයංක්‍රීයව ලැබේ (Sri Lanka <code>479</code> prefix). Cargills FoodCity / Keells / Arpico වැනි ප්‍රධාන සුපර්මාර්කට් ජාලවලට නිල වශයෙන් ලබා දෙන විට <strong>GS1 Sri Lanka</strong> මගින් ලැබෙන නිල EAN-13 අංකය මෙහි type කරන්න.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab: A4 Sheet & Print -->
+      <section class="tab-panel" id="tabSheet">
+        <div class="field-grid">
+          <div class="field full">
+            <label for="selectGrid">A4 එකකට ලේබල් ගණන (Grid Preset)</label>
+            <select id="selectGrid">
+              <option value="2x7">14 Labels / A4 (2 × 7) — බාර්කෝඩ් සඳහා හොඳම</option>
+              <option value="2x8">16 Labels / A4 (2 × 8) — පරණ ප්‍රමාණයට සමාන</option>
+              <option value="2x6">12 Labels / A4 (2 × 6) — ලොකු ලේබල්</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="selectTheme">වර්ණ රටාව (Print Theme)</label>
+            <select id="selectTheme">
+              <option value="color">වර්ණවත් (සුදු කොළයට Print කිරීමට)</option>
+              <option value="bw">කළු-සුදු High Contrast (තැඹිලි / පාට කොළයට)</option>
+              <option value="amber">තැඹිලි Accent (Soft Kraft Look)</option>
+            </select>
+          </div>
+
+          <div class="field full">
+            <label for="selectPrintMode">A4 කොළය පුරවන ආකාරය</label>
+            <select id="selectPrintMode">
+              <option value="single">තෝරාගත් නිෂ්පාදනයෙන් මුළු කොළයම</option>
+              <option value="mix">නිෂ්පාදන කිහිපයක් එකම A4 එකට (Mix)</option>
+            </select>
+          </div>
+
+          <div class="field full" id="mixCountsWrap">
+            <label>එක් එක් නිෂ්පාදනයේ ලේබල් ගණන</label>
+            <div id="mixCountsList" class="mix-list"></div>
+          </div>
+
+          <div class="field" id="pagesCountWrap">
+            <label for="inputPages">පිටු ගණන (Pages)</label>
+            <input type="number" id="inputPages" min="1" max="10" value="1" />
+          </div>
+
+          <div class="field full toggle-row">
+            <label class="switch-label" for="toggleShowLogo">
+              <input type="checkbox" id="toggleShowLogo" checked />
+              <span>ලේබලය මත ලෝගෝව පෙන්වන්න</span>
+            </label>
+          </div>
+          <div class="field full toggle-row">
+            <label class="switch-label" for="toggleCutLines">
+              <input type="checkbox" id="toggleCutLines" checked />
+              <span>කැපීමට තිත් ඉරි පෙන්වන්න (Cut lines)</span>
+            </label>
+          </div>
+
+          <div class="field full backup-row">
+            <button type="button" id="btnExportJson" class="btn-mini">Backup (.json)</button>
+            <label class="btn-mini file-label">
+              Restore (.json)
+              <input type="file" id="inputImportJson" accept=".json" hidden />
+            </label>
+            <button type="button" id="btnResetDefaults" class="btn-mini danger">Reset</button>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Live A4 Preview Stage -->
+    <section class="preview-stage" id="previewPane" aria-label="A4 Print Preview">
+      <div class="preview-toolbar no-print">
+        <div class="preview-meta" id="previewMeta">
+          <span class="badge-pill">A4 • 210 × 297 mm</span>
+          <span class="badge-pill ok" id="labelCountBadge">14 Labels</span>
+          <span class="badge-pill ok" id="uniqueBadge">Barcodes Unique ✓</span>
+        </div>
+        <div class="zoom-controls">
+          <button type="button" class="zoom-btn" data-zoom="fit">Fit</button>
+          <button type="button" class="zoom-btn" data-zoom="0.75">75%</button>
+          <button type="button" class="zoom-btn" data-zoom="1">100%</button>
+        </div>
+      </div>
+
+      <div class="sheet-viewport" id="sheetViewport">
+        <div class="sheet-scaler" id="sheetScaler">
+          <div id="pagesContainer" class="pages-container"></div>
+        </div>
+      </div>
+
+      <div class="print-tip no-print">
+        💡 හොඳම ප්‍රතිඵලය සඳහා <strong>Print A4</strong> click කර Scale: <code>100%</code> / Margins: <code>None</code> තෝරන්න, නැත්නම් <strong>PDF බාගන්න</strong> click කර කෙලින්ම PDF file එක download කරගන්න.
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+
+  <!-- Scripts (all local & offline-ready!) -->
+  <script src="./lib/html2canvas.min.js"></script>
+  <script src="./lib/jspdf.umd.min.js"></script>
+  <script src="./barcode.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,862 @@
+/**
+ * Sampath Bakery Label Studio — App Logic (Offline-First PWA)
+ */
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'sampath_bakery_label_studio_v1';
+
+  const GRID_PRESETS = {
+    '2x7': { cols: 2, rows: 7, perPage: 14, label: '14 Labels' },
+    '2x8': { cols: 2, rows: 8, perPage: 16, label: '16 Labels' },
+    '2x6': { cols: 2, rows: 6, perPage: 12, label: '12 Labels' }
+  };
+
+  function createDefaultState() {
+    return {
+      activeProductId: 'saw-boruwa',
+      nextBarcodeSeq: 6,
+      settings: {
+        grid: '2x7',
+        theme: 'color',
+        printMode: 'single',
+        pages: 1,
+        showLogo: true,
+        cutLines: true,
+        blankDates: true,
+        uniquePerLabel: false,
+        serialStart: 0,
+        zoom: 'fit'
+      },
+      mixCounts: {
+        'saw-boruwa': 7,
+        'gnanakatha': 7
+      },
+      products: [
+        {
+          id: 'saw-boruwa',
+          nameSi: 'සව් බොරුවා',
+          nameEn: 'Saw Boruwa',
+          price: '120',
+          pieces: '',
+          batch: '0005',
+          reg: 'ගා/7/8536',
+          mfgDate: '',
+          expDate: '',
+          ingredients: 'සව්, සීනි, පොල්, බිස්කට් කුඩු, ලුණු',
+          business: 'සම්පත් බේකරිය, කොතාවල, වදුරඹ',
+          phone: '',
+          barcodeFormat: 'EAN13',
+          barcodeValue: BakeryBarcode.generateUniqueEAN13(5)
+        },
+        {
+          id: 'gnanakatha',
+          nameSi: 'ඥානකතා',
+          nameEn: 'Gnanakatha',
+          price: '120',
+          pieces: '05',
+          batch: '0004',
+          reg: 'ගා/7/8536',
+          mfgDate: '',
+          expDate: '',
+          ingredients: 'පිටි, සීනි, මාගරින්, බේකින් පවුඩර්, ලුණු',
+          business: 'සම්පත් බේකරිය, කොතාවල, වදුරඹ',
+          phone: '',
+          barcodeFormat: 'EAN13',
+          barcodeValue: BakeryBarcode.generateUniqueEAN13(4)
+        }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let deferredInstallPrompt = null;
+
+  // ---- Helpers ----
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      const def = createDefaultState();
+      if (!Array.isArray(parsed.products) || !parsed.products.length) return def;
+      return {
+        ...def,
+        ...parsed,
+        settings: { ...def.settings, ...(parsed.settings || {}) },
+        mixCounts: { ...(parsed.mixCounts || {}) }
+      };
+    } catch {
+      return createDefaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  function getActiveProduct() {
+    return state.products.find((p) => p.id === state.activeProductId) || state.products[0];
+  }
+
+  function formatDisplayDate(iso) {
+    if (!iso) return '';
+    const parts = iso.split('-');
+    if (parts.length !== 3) return iso;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  }
+
+  function formatPrice(val) {
+    const num = parseFloat(val);
+    if (isNaN(num)) return String(val || '0');
+    return Number.isInteger(num) ? `${num}` : num.toFixed(2);
+  }
+
+  function getResolvedBarcode(product, serialOffset) {
+    const fmt = product.barcodeFormat || 'EAN13';
+    if (fmt === 'EAN13') {
+      const digits = String(product.barcodeValue || '').replace(/\D/g, '');
+      let base12 = digits.slice(0, 12).padStart(12, '0');
+      if (serialOffset > 0) {
+        const prefix = base12.slice(0, 7);
+        const seqNum = (parseInt(base12.slice(7), 10) + serialOffset) % 100000;
+        base12 = prefix + String(seqNum).padStart(5, '0');
+      }
+      return base12 + BakeryBarcode.computeEAN13CheckDigit(base12);
+    }
+    const base = String(product.barcodeValue || product.batch || 'SB-0001').trim();
+    if (serialOffset > 0) {
+      return `${base}-${String(serialOffset).padStart(3, '0')}`;
+    }
+    return base;
+  }
+
+  function checkBarcodeDuplicates() {
+    const seen = new Map();
+    const duplicates = new Set();
+    for (const p of state.products) {
+      const code = `${p.barcodeFormat}:${getResolvedBarcode(p, 0)}`;
+      if (seen.has(code)) {
+        duplicates.add(p.id);
+        duplicates.add(seen.get(code));
+      } else {
+        seen.set(code, p.id);
+      }
+    }
+    return duplicates;
+  }
+
+  function generateNextUniqueBarcode(format) {
+    const existing = new Set(
+      state.products.map((p) => `${p.barcodeFormat}:${getResolvedBarcode(p, 0)}`)
+    );
+    let candidate = '';
+    for (let i = 0; i < 500; i++) {
+      const seq = state.nextBarcodeSeq++;
+      if (format === 'CODE128') {
+        candidate = `SB-8536-${String(seq).padStart(4, '0')}`;
+      } else {
+        candidate = BakeryBarcode.generateUniqueEAN13(seq);
+      }
+      if (!existing.has(`${format}:${candidate}`)) {
+        return candidate;
+      }
+    }
+    return BakeryBarcode.generateUniqueEAN13(Date.now() % 99999);
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+
+  // ---- UI Sync ----
+  function renderProductList() {
+    const list = $('productList');
+    const dups = checkBarcodeDuplicates();
+    list.innerHTML = '';
+    state.products.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'product-pill' + (p.id === state.activeProductId ? ' active' : '');
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', p.id === state.activeProductId ? 'true' : 'false');
+      const warn = dups.has(p.id) ? ' ⚠️' : '';
+      btn.innerHTML = `<strong>${escapeHtml(p.nameSi || 'නමක් නැත')}${warn}</strong><span>Rs. ${escapeHtml(formatPrice(p.price))} • #${escapeHtml(p.batch || '-')}</span>`;
+      btn.addEventListener('click', () => {
+        state.activeProductId = p.id;
+        saveState();
+        syncAll();
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function syncFormInputs() {
+    const p = getActiveProduct();
+    if (!p) return;
+
+    $('inputNameSi').value = p.nameSi || '';
+    $('inputNameEn').value = p.nameEn || '';
+    $('inputPrice').value = p.price || '';
+    $('inputPieces').value = p.pieces || '';
+    $('inputBatch').value = p.batch || '';
+    $('inputReg').value = p.reg || '';
+    $('inputMfg').value = p.mfgDate || '';
+    $('inputExp').value = p.expDate || '';
+    $('inputIngredients').value = p.ingredients || '';
+    $('inputBusiness').value = p.business || '';
+    $('inputPhone').value = p.phone || '';
+
+    $('selectBarcodeFormat').value = p.barcodeFormat || 'EAN13';
+    $('inputBarcode').value = p.barcodeValue || '';
+
+    // Sheet settings
+    $('selectGrid').value = state.settings.grid;
+    $('selectTheme').value = state.settings.theme;
+    $('selectPrintMode').value = state.settings.printMode;
+    $('inputPages').value = state.settings.pages;
+    $('toggleShowLogo').checked = !!state.settings.showLogo;
+    $('toggleCutLines').checked = !!state.settings.cutLines;
+    $('toggleBlankDates').checked = !!state.settings.blankDates;
+    $('toggleUniquePerLabel').checked = !!state.settings.uniquePerLabel;
+    $('inputSerialStart').value = state.settings.serialStart || 0;
+
+    $('mfgDateWrap').classList.toggle('hidden', !!state.settings.blankDates);
+    $('expDateWrap').classList.toggle('hidden', !!state.settings.blankDates);
+    $('dateQuickRow').classList.toggle('hidden', !!state.settings.blankDates);
+    $('serialStartWrap').classList.toggle('hidden', !state.settings.uniquePerLabel);
+
+    $('mixCountsWrap').classList.toggle('hidden', state.settings.printMode !== 'mix');
+    $('pagesCountWrap').classList.toggle('hidden', state.settings.printMode === 'mix');
+
+    renderMixCounts();
+    renderSingleBarcodePreview();
+  }
+
+  function renderMixCounts() {
+    const wrap = $('mixCountsList');
+    wrap.innerHTML = '';
+    state.products.forEach((p) => {
+      const count = state.mixCounts[p.id] ?? 0;
+      const row = document.createElement('div');
+      row.className = 'mix-row';
+      row.innerHTML = `<span>${escapeHtml(p.nameSi || 'Product')}</span>`;
+      const input = document.createElement('input');
+      input.type = 'number';
+      input.min = '0';
+      input.max = '96';
+      input.value = count;
+      input.addEventListener('input', () => {
+        state.mixCounts[p.id] = Math.max(0, parseInt(input.value, 10) || 0);
+        saveState();
+        renderSheets();
+      });
+      row.appendChild(input);
+      wrap.appendChild(row);
+    });
+  }
+
+  function renderSingleBarcodePreview() {
+    const p = getActiveProduct();
+    if (!p) return;
+    const fmt = p.barcodeFormat || 'EAN13';
+    const resolved = getResolvedBarcode(p, 0);
+    const svg = BakeryBarcode.renderBarcodeSVG(resolved, {
+      format: fmt,
+      height: 44,
+      barColor: '#1f1611',
+      background: '#ffffff'
+    });
+    $('singleBarcodePreview').innerHTML = svg;
+    $('barcodePreviewCaption').textContent = `${fmt} • ${resolved}`;
+
+    const dups = checkBarcodeDuplicates();
+    const status = $('barcodeStatus');
+    if (dups.has(p.id)) {
+      status.className = 'status-hint warn';
+      status.textContent = '⚠️ මෙම බාර්කෝඩ් අංකය තවත් නිෂ්පාදනයකටම තිබේ. "අලුත් එකක්" click කරන්න.';
+    } else {
+      status.className = 'status-hint ok';
+      status.textContent = `✓ Unique barcode ready (${resolved})`;
+    }
+  }
+
+  // ---- Label & A4 Sheet Renderer ----
+  function buildLabelHTML(product, serialIndex) {
+    const offset = state.settings.uniquePerLabel
+      ? (parseInt(state.settings.serialStart, 10) || 0) + serialIndex
+      : 0;
+    const code = getResolvedBarcode(product, offset);
+    const fmt = product.barcodeFormat || 'EAN13';
+    const barColor = state.settings.theme === 'bw' ? '#000000' : '#1f1611';
+    const barcodeSvg = BakeryBarcode.renderBarcodeSVG(code, {
+      format: fmt,
+      height: state.settings.grid === '2x8' ? 30 : 36,
+      barColor,
+      background: '#ffffff'
+    });
+
+    const mfgText = state.settings.blankDates ? '' : formatDisplayDate(product.mfgDate);
+    const expText = state.settings.blankDates ? '' : formatDisplayDate(product.expDate);
+    const piecesVal = String(product.pieces || '').trim();
+    const batchVal = String(product.batch || '').trim();
+    const phonePart = product.phone ? ` • ${escapeHtml(product.phone)}` : '';
+    const logoHtml = state.settings.showLogo
+      ? `<img src="./assets/logo.png" alt="" class="lbl-logo" />`
+      : '';
+    const nameEnHtml = product.nameEn
+      ? `<div class="lbl-title-en">${escapeHtml(product.nameEn)}</div>`
+      : '';
+
+    return `
+      <article class="bakery-label">
+        <div class="lbl-head">
+          <div class="lbl-brand-group">
+            ${logoHtml}
+            <div class="lbl-titles">
+              <div class="lbl-title-si">${escapeHtml(product.nameSi || 'නිෂ්පාදනය')}</div>
+              ${nameEnHtml}
+            </div>
+          </div>
+          <div class="lbl-price-box">
+            <span class="lbl-price-label">මිල රු. / Rs.</span>
+            <span class="lbl-price-val">${escapeHtml(formatPrice(product.price))}</span>
+          </div>
+        </div>
+
+        <div class="lbl-body">
+          <div class="lbl-meta">
+            <div class="lbl-meta-row">
+              <span class="lbl-meta-key">නි.දි / MFG:</span>
+              <div class="lbl-date-box">${escapeHtml(mfgText)}</div>
+            </div>
+            <div class="lbl-meta-row">
+              <span class="lbl-meta-key">ක.ඉ.දි / EXP:</span>
+              <div class="lbl-date-box">${escapeHtml(expText)}</div>
+            </div>
+            <div class="lbl-chips-row">
+              <span class="lbl-chip">කාණ්ඩය: <b>${escapeHtml(batchVal || '----')}</b></span>
+              <span class="lbl-chip">කෑලි: <b>${escapeHtml(piecesVal || '___')}</b></span>
+            </div>
+          </div>
+          <div class="lbl-barcode-wrap">${barcodeSvg}</div>
+        </div>
+
+        <div class="lbl-ingredients"><strong>අඩංගු ද්‍රව්‍ය:</strong> ${escapeHtml(product.ingredients || '')}</div>
+
+        <div class="lbl-footer">
+          <span>${escapeHtml(product.business || '')}${phonePart}</span>
+          <span class="lbl-reg">Reg: ${escapeHtml(product.reg || '')}</span>
+        </div>
+      </article>
+    `;
+  }
+
+  function buildLabelQueue() {
+    const preset = GRID_PRESETS[state.settings.grid] || GRID_PRESETS['2x7'];
+    const queue = [];
+
+    if (state.settings.printMode === 'mix') {
+      const serialCounters = {};
+      state.products.forEach((p) => {
+        const count = Math.max(0, parseInt(state.mixCounts[p.id], 10) || 0);
+        for (let i = 0; i < count; i++) {
+          serialCounters[p.id] = (serialCounters[p.id] || 0);
+          queue.push({ product: p, serialIndex: serialCounters[p.id]++ });
+        }
+      });
+      if (!queue.length) {
+        const active = getActiveProduct();
+        for (let i = 0; i < preset.perPage; i++) {
+          queue.push({ product: active, serialIndex: i });
+        }
+      }
+    } else {
+      const active = getActiveProduct();
+      const pages = Math.max(1, Math.min(10, parseInt(state.settings.pages, 10) || 1));
+      const total = pages * preset.perPage;
+      for (let i = 0; i < total; i++) {
+        queue.push({ product: active, serialIndex: i });
+      }
+    }
+    return queue;
+  }
+
+  function renderSheets() {
+    const preset = GRID_PRESETS[state.settings.grid] || GRID_PRESETS['2x7'];
+    const queue = buildLabelQueue();
+    const totalPages = Math.max(1, Math.ceil(queue.length / preset.perPage));
+    const container = $('pagesContainer');
+    container.innerHTML = '';
+
+    const themeClass = `theme-${state.settings.theme || 'color'}`;
+    const cutClass = state.settings.cutLines ? 'with-cut-lines' : '';
+
+    for (let pageIdx = 0; pageIdx < totalPages; pageIdx++) {
+      const sheet = document.createElement('div');
+      sheet.className = `a4-sheet grid-${state.settings.grid} ${themeClass} ${cutClass}`.trim();
+
+      const slice = queue.slice(pageIdx * preset.perPage, (pageIdx + 1) * preset.perPage);
+      let html = '';
+      for (const item of slice) {
+        html += buildLabelHTML(item.product, item.serialIndex);
+      }
+      // Fill remainder slots with subtle empty guide cells so grid proportions stay exact
+      for (let r = slice.length; r < preset.perPage; r++) {
+        html += `<div class="lbl-empty"></div>`;
+      }
+      sheet.innerHTML = html;
+      container.appendChild(sheet);
+    }
+
+    // Update top status badges
+    const pageWord = totalPages === 1 ? '1 Page' : `${totalPages} Pages`;
+    $('labelCountBadge').textContent = `${queue.length} Labels • ${pageWord}`;
+
+    const dups = checkBarcodeDuplicates();
+    const uniqueBadge = $('uniqueBadge');
+    if (dups.size > 0) {
+      uniqueBadge.className = 'badge-pill warn';
+      uniqueBadge.textContent = 'Duplicate Barcode! ⚠️';
+    } else if (state.settings.uniquePerLabel) {
+      uniqueBadge.className = 'badge-pill ok';
+      uniqueBadge.textContent = 'Serial Unique / Label ✓';
+    } else {
+      uniqueBadge.className = 'badge-pill ok';
+      uniqueBadge.textContent = 'Unique / Product ✓';
+    }
+
+    applyZoom();
+  }
+
+  function applyZoom() {
+    const viewport = $('sheetViewport');
+    const scaler = $('sheetScaler');
+    const sheets = scaler.querySelectorAll('.a4-sheet');
+    if (!sheets.length) return;
+
+    const zoomVal = state.settings.zoom || 'fit';
+    document.querySelectorAll('.zoom-btn').forEach((b) => {
+      b.classList.toggle('active', b.dataset.zoom === String(zoomVal));
+    });
+
+    // Reset transform to measure true 210mm width
+    scaler.style.transform = 'none';
+    scaler.style.height = 'auto';
+
+    let scale = 1;
+    if (zoomVal === 'fit') {
+      const available = Math.max(260, viewport.clientWidth - 24);
+      const sheetPx = sheets[0].offsetWidth || 794;
+      scale = Math.min(1, available / sheetPx);
+    } else {
+      scale = parseFloat(zoomVal) || 1;
+    }
+
+    scaler.style.transform = `scale(${scale})`;
+    const totalHeight = $('pagesContainer').offsetHeight;
+    scaler.style.height = `${Math.ceil(totalHeight * scale)}px`;
+  }
+
+  function syncAll() {
+    renderProductList();
+    syncFormInputs();
+    renderSheets();
+  }
+
+  // ---- PDF Generation (Offline-Ready via vendored html2canvas + jsPDF) ----
+  async function downloadPdf() {
+    const btn = $('btnDownloadPdf');
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.querySelector('span').textContent = 'හදමින් පවතී...';
+
+    try {
+      if (typeof window.html2canvas === 'undefined' || typeof window.jspdf === 'undefined') {
+        showToast('PDF library load වී නැත — Print A4 -> Save as PDF භාවිතා කරන්න.');
+        window.print();
+        return;
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+
+      const scaler = $('sheetScaler');
+      const prevTransform = scaler.style.transform;
+      const prevHeight = scaler.style.height;
+      scaler.style.transform = 'none';
+      scaler.style.height = 'auto';
+
+      const sheets = Array.from(document.querySelectorAll('#pagesContainer .a4-sheet'));
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4', compress: true });
+
+      for (let i = 0; i < sheets.length; i++) {
+        const sheet = sheets[i];
+        const prevShadow = sheet.style.boxShadow;
+        sheet.style.boxShadow = 'none';
+
+        const canvas = await window.html2canvas(sheet, {
+          scale: 2.5,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          logging: false
+        });
+
+        sheet.style.boxShadow = prevShadow;
+        const imgData = canvas.toDataURL('image/jpeg', 0.94);
+        if (i > 0) pdf.addPage('a4', 'portrait');
+        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297);
+      }
+
+      scaler.style.transform = prevTransform;
+      scaler.style.height = prevHeight;
+
+      const today = new Date().toISOString().slice(0, 10);
+      pdf.save(`sampath-bakery-labels-${today}.pdf`);
+      showToast('✓ A4 PDF file එක බාගත විය!');
+    } catch (err) {
+      console.error(err);
+      showToast('PDF සෑදීමේ ගැටලුවක් — Print A4 → Save as PDF භාවිතා කරන්න.');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = originalHtml;
+    }
+  }
+
+  // ---- Event Wiring ----
+  function bindProductInput(id, key, transform) {
+    $(id).addEventListener('input', (e) => {
+      const p = getActiveProduct();
+      if (!p) return;
+      p[key] = transform ? transform(e.target.value) : e.target.value;
+      saveState();
+      renderProductList();
+      if (key === 'barcodeValue' || key === 'barcodeFormat') {
+        renderSingleBarcodePreview();
+      }
+      renderSheets();
+    });
+  }
+
+  function initEvents() {
+    // Sub tabs
+    document.querySelectorAll('.sub-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sub-tab').forEach((t) => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        const target = tab.dataset.tab;
+        $('tabDetails').classList.toggle('active', target === 'details');
+        $('tabBarcode').classList.toggle('active', target === 'barcode');
+        $('tabSheet').classList.toggle('active', target === 'sheet');
+      });
+    });
+
+    // Mobile tabs
+    document.querySelectorAll('.mobile-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mobile-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const pane = tab.dataset.pane;
+        $('editorPane').classList.toggle('mobile-hidden', pane !== 'editor');
+        $('previewPane').classList.toggle('mobile-hidden', pane !== 'preview');
+        if (pane === 'preview') setTimeout(applyZoom, 50);
+      });
+    });
+    if (window.innerWidth <= 960) {
+      $('previewPane').classList.add('mobile-hidden');
+    }
+
+    // Product detail bindings
+    bindProductInput('inputNameSi', 'nameSi');
+    bindProductInput('inputNameEn', 'nameEn');
+    bindProductInput('inputPrice', 'price');
+    bindProductInput('inputPieces', 'pieces');
+    bindProductInput('inputBatch', 'batch');
+    bindProductInput('inputReg', 'reg');
+    bindProductInput('inputMfg', 'mfgDate');
+    bindProductInput('inputExp', 'expDate');
+    bindProductInput('inputIngredients', 'ingredients');
+    bindProductInput('inputBusiness', 'business');
+    bindProductInput('inputPhone', 'phone');
+    bindProductInput('inputBarcode', 'barcodeValue');
+
+    // Barcode format switch
+    $('selectBarcodeFormat').addEventListener('change', (e) => {
+      const p = getActiveProduct();
+      if (!p) return;
+      p.barcodeFormat = e.target.value;
+      if (p.barcodeFormat === 'EAN13' && !/^\d{12,13}$/.test(p.barcodeValue)) {
+        p.barcodeValue = generateNextUniqueBarcode('EAN13');
+      } else if (p.barcodeFormat === 'CODE128' && !p.barcodeValue) {
+        p.barcodeValue = generateNextUniqueBarcode('CODE128');
+      }
+      saveState();
+      syncAll();
+    });
+
+    $('btnGenBarcode').addEventListener('click', () => {
+      const p = getActiveProduct();
+      if (!p) return;
+      p.barcodeValue = generateNextUniqueBarcode(p.barcodeFormat || 'EAN13');
+      saveState();
+      syncAll();
+      showToast('✓ අලුත් unique barcode එකක් සෑදුවා!');
+    });
+
+    // Quick EXP date buttons
+    document.querySelectorAll('[data-exp-days]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = getActiveProduct();
+        if (!p) return;
+        const days = parseInt(btn.dataset.expDays, 10);
+        const now = new Date();
+        const exp = new Date(now.getTime() + days * 86400000);
+        p.mfgDate = now.toISOString().slice(0, 10);
+        p.expDate = exp.toISOString().slice(0, 10);
+        state.settings.blankDates = false;
+        saveState();
+        syncAll();
+      });
+    });
+
+    // Add / Duplicate / Delete product
+    $('btnAddProduct').addEventListener('click', () => {
+      const base = getActiveProduct();
+      const id = 'prod-' + Date.now();
+      const newProd = {
+        id,
+        nameSi: 'අලුත් නිෂ්පාදනය',
+        nameEn: 'New Item',
+        price: '100',
+        pieces: '05',
+        batch: String(state.nextBarcodeSeq).padStart(4, '0'),
+        reg: base ? base.reg : 'ගා/7/8536',
+        mfgDate: '',
+        expDate: '',
+        ingredients: 'පිටි, සීනි, ලුණු',
+        business: base ? base.business : 'සම්පත් බේකරිය, කොතාවල, වදුරඹ',
+        phone: base ? base.phone : '',
+        barcodeFormat: 'EAN13',
+        barcodeValue: generateNextUniqueBarcode('EAN13')
+      };
+      state.products.push(newProd);
+      state.activeProductId = id;
+      state.mixCounts[id] = 4;
+      saveState();
+      syncAll();
+      showToast('✓ අලුත් නිෂ්පාදනයක් එක් කළා!');
+    });
+
+    $('btnDuplicateProduct').addEventListener('click', () => {
+      const p = getActiveProduct();
+      if (!p) return;
+      const id = 'prod-' + Date.now();
+      const copy = {
+        ...p,
+        id,
+        nameSi: p.nameSi + ' (Copy)',
+        barcodeValue: generateNextUniqueBarcode(p.barcodeFormat || 'EAN13')
+      };
+      state.products.push(copy);
+      state.activeProductId = id;
+      state.mixCounts[id] = 4;
+      saveState();
+      syncAll();
+      showToast('✓ Unique barcode එකක් සමඟ පිටපත් කළා!');
+    });
+
+    $('btnDeleteProduct').addEventListener('click', () => {
+      if (state.products.length <= 1) {
+        showToast('අවම වශයෙන් එක් නිෂ්පාදනයක් තිබිය යුතුයි.');
+        return;
+      }
+      const p = getActiveProduct();
+      state.products = state.products.filter((item) => item.id !== p.id);
+      delete state.mixCounts[p.id];
+      state.activeProductId = state.products[0].id;
+      saveState();
+      syncAll();
+      showToast('නිෂ්පාදනය මකා දමන ලදී.');
+    });
+
+    // Toggles & Sheet Controls
+    $('toggleBlankDates').addEventListener('change', (e) => {
+      state.settings.blankDates = e.target.checked;
+      saveState();
+      syncFormInputs();
+      renderSheets();
+    });
+
+    $('toggleUniquePerLabel').addEventListener('change', (e) => {
+      state.settings.uniquePerLabel = e.target.checked;
+      saveState();
+      syncFormInputs();
+      renderSheets();
+    });
+
+    $('inputSerialStart').addEventListener('input', (e) => {
+      state.settings.serialStart = Math.max(0, parseInt(e.target.value, 10) || 0);
+      saveState();
+      renderSheets();
+    });
+
+    $('selectGrid').addEventListener('change', (e) => {
+      state.settings.grid = e.target.value;
+      saveState();
+      renderSheets();
+    });
+
+    $('selectTheme').addEventListener('change', (e) => {
+      state.settings.theme = e.target.value;
+      saveState();
+      renderSheets();
+    });
+
+    $('selectPrintMode').addEventListener('change', (e) => {
+      state.settings.printMode = e.target.value;
+      saveState();
+      syncFormInputs();
+      renderSheets();
+    });
+
+    $('inputPages').addEventListener('input', (e) => {
+      state.settings.pages = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
+      saveState();
+      renderSheets();
+    });
+
+    $('toggleShowLogo').addEventListener('change', (e) => {
+      state.settings.showLogo = e.target.checked;
+      saveState();
+      renderSheets();
+    });
+
+    $('toggleCutLines').addEventListener('change', (e) => {
+      state.settings.cutLines = e.target.checked;
+      saveState();
+      renderSheets();
+    });
+
+    // Zoom controls
+    document.querySelectorAll('.zoom-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.settings.zoom = btn.dataset.zoom;
+        saveState();
+        applyZoom();
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 960) {
+        $('editorPane').classList.remove('mobile-hidden');
+        $('previewPane').classList.remove('mobile-hidden');
+      }
+      applyZoom();
+    });
+
+    // Backup / Restore / Reset
+    $('btnExportJson').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `sampath-bakery-labels-backup.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('✓ Backup file saved!');
+    });
+
+    $('inputImportJson').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.products) && parsed.products.length) {
+            state = { ...createDefaultState(), ...parsed };
+            saveState();
+            syncAll();
+            showToast('✓ Backup restored!');
+          } else {
+            showToast('වැරදි backup file එකක්.');
+          }
+        } catch {
+          showToast('JSON file එක කියවීමට නොහැක.');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    $('btnResetDefaults').addEventListener('click', () => {
+      if (!confirm('මුල් සැකසුම් වෙත ආපසු යවන්නද? (Reset to default products?)')) return;
+      state = createDefaultState();
+      saveState();
+      syncAll();
+      showToast('මුල් සැකසුම් ප්‍රතිස්ථාපනය විය.');
+    });
+
+    // Header Actions
+    $('btnDownloadPdf').addEventListener('click', downloadPdf);
+    $('btnPrintA4').addEventListener('click', () => {
+      showToast('Print dialogue එකේ Scale: 100%, Margins: None තෝරන්න.');
+      window.print();
+    });
+
+    // PWA Install Prompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      $('btnInstallPwa').classList.remove('hidden');
+    });
+
+    $('btnInstallPwa').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res.outcome === 'accepted') {
+        $('btnInstallPwa').classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    });
+  }
+
+  // Register Service Worker (for offline PWA support on GitHub Pages)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  // Boot
+  initEvents();
+  syncAll();
+})();
