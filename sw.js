@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sampath-label-studio-v1';
+const CACHE_NAME = 'sampath-label-studio-v2';
 const APP_ASSETS = [
   './',
   './index.html',

@@ -776,30 +776,62 @@ html, body {
 /* Label Themes */
 .a4-sheet.theme-bw .bakery-label {
   border-color: #000000;
-  border-width: 0.45mm;
+  border-width: 0.5mm;
+  color: #000000;
+  background: #ffffff;
 }
 .a4-sheet.theme-bw .bakery-label::before {
   background: #000000;
-  height: 0.9mm;
+  height: 1.1mm;
 }
-.a4-sheet.theme-bw .lbl-price-box {
-  background: #ffffff;
+.a4-sheet.theme-bw .lbl-head {
+  border-bottom: 0.35mm solid #000000;
+}
+.a4-sheet.theme-bw .lbl-title-si {
   color: #000000;
-  border: 0.45mm solid #000000;
 }
 .a4-sheet.theme-bw .lbl-title-en {
-  color: #222222;
+  color: #000000;
+}
+.a4-sheet.theme-bw .lbl-price-box {
+  background: #000000;
+  color: #ffffff;
+  border: 0.5mm solid #000000;
+}
+.a4-sheet.theme-bw .lbl-meta-key,
+.a4-sheet.theme-bw .lbl-ingredients,
+.a4-sheet.theme-bw .lbl-ingredients strong,
+.a4-sheet.theme-bw .lbl-chip b {
+  color: #000000;
+}
+.a4-sheet.theme-bw .lbl-chip {
+  border-color: #000000;
+  border-width: 0.28mm;
+  background: #ffffff;
+  color: #000000;
+}
+.a4-sheet.theme-bw .lbl-barcode-wrap {
+  border-color: #000000;
+  border-width: 0.25mm;
+  background: #ffffff;
 }
 .a4-sheet.theme-bw .lbl-footer {
-  border-top-color: #000000;
+  border-top: 0.35mm solid #000000;
   background: transparent;
+  color: #000000;
 }
 .a4-sheet.theme-bw .lbl-date-box {
   border-color: #000000;
+  border-width: 0.28mm;
+  color: #000000;
 }
 .a4-sheet.theme-bw .lbl-logo {
-  filter: grayscale(100%) contrast(1.25);
-  border-color: #000000;
+  filter: grayscale(100%) contrast(1.45) brightness(1.06);
+  border: 0.3mm solid #000000;
+  background: #ffffff;
+}
+.a4-sheet.theme-bw.with-cut-lines .bakery-label {
+  outline: 0.25mm dashed #555555;
 }
 
 .a4-sheet.theme-amber .bakery-label {

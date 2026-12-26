@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'sampath_bakery_label_studio_v1';
+  const STORAGE_KEY = 'sampath_bakery_label_studio_v2';
 
   const GRID_PRESETS = {
     '2x7': { cols: 2, rows: 7, perPage: 14, label: '14 Labels' },
@@ -18,7 +18,7 @@
       nextBarcodeSeq: 6,
       settings: {
         grid: '2x7',
-        theme: 'color',
+        theme: 'bw',
         printMode: 'single',
         pages: 1,
         showLogo: true,
